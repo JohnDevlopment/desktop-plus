@@ -1,5 +1,4 @@
 (source gnu)
-(source melpa)
 
 (package-file "desktop+.el")
 
@@ -12,4 +11,3 @@
 
 (depends-on "f")
 (depends-on "dash")
-(depends-on "names")
