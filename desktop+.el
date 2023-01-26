@@ -1,9 +1,10 @@
 ;;; desktop+.el --- Handle special buffers when saving & restoring sessions
 
 ;; Copyright (C) 2014-2015 François Févotte
-;; Author:  François Févotte <fevotte@gmail.com>
-;; URL: https://github.com/ffevotte/desktop-plus
-;; Package-Version: 0.1.2
+;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
+;;          François Févotte (original author) <fevotte@gmail.com>
+;; URL: https://github.com/JohnDevlopment/desktop-plus
+;; Package-Version: 0.1.3
 ;; Package-Requires: ((emacs "24.4") (dash "2.11.0") (f "0.17.2"))
 
 ;; This file is NOT part of Emacs
@@ -20,6 +21,12 @@
 
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+;;; Change Log:
+
+;; Fri Dec 9 7:01 PM 2022 -- added `desktop+-unload'
+;; Thu Dec 29 7:33 PM 2022 -- added `desktop+-clear'
+;; Fri Jan 6 5:26 AM CST 2023 -- added `desktop+-delete'
 
 ;;; Commentary:
 
