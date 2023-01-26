@@ -146,14 +146,14 @@ automatically named after the current working directory."
   "Unload the a session previously created using `desktop+-create'."
   (interactive)
   (desktop-kill)
+  (desktop-save-mode 0)
   (if desktop-dirname
-      (lambda ()
+      (let ()
 	(desktop-save desktop-dirname)
-	(message (concat "saved " desktop-dirname "/.emacs.desktop")))
+	(message (concat "saved " desktop-dirname ".emacs.desktop")))
     t)
   (setq desktop-dirname nil)
-  (desktop+--reset-frame-title)
-  (desktop-save-mode "off"))
+  (desktop+--reset-frame-title))
 
 ;;;###autoload
 (defun desktop+-clear ()
