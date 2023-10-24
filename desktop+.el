@@ -85,6 +85,8 @@ This function must accept the desktop name as a string argument
 and return a frame title format suitable for setting
 `frame-title-format'")
 
+(defvar desktop+-map nil "Keymap for desktop+")
+
 ;; ** Entry points
 
 ;;;###autoload
@@ -168,6 +170,18 @@ automatically named after the current working directory."
 The session is identified by the current working directory."
   (interactive)
   (desktop+-load ""))
+
+;;;###autoload
+(defun desktop+-default-bindings ()
+  "Set the default bindings for desktop+."
+  (interactive)
+  (define-prefix-command 'desktop+-map)
+  (global-set-key (kbd "C-c M-d") 'desktop+-map)
+  (define-key desktop+-map "l" 'desktop+-load)
+  (define-key desktop+-map "c" 'desktop+-create)
+  (define-key desktop+-map (kbd "C-c") 'desktop+-clear)
+  (define-key desktop+-map "d" 'desktop+-delete)
+  (define-key desktop+-map "u" 'desktop+-unload))
 
 ;; ** Inner workings
 
