@@ -68,7 +68,9 @@
 
 ;;; Code:
 (eval-when-compile
-  (require 'dash))
+  (require 'dash)
+  (require 'org-agenda)
+  (require 'man))
 
 (require 'desktop)
 (require 'f)
@@ -179,11 +181,11 @@ The session is identified by the current working directory."
   (interactive)
   (define-prefix-command 'jdesktop-map)
   (global-set-key (kbd "C-c M-d") 'jdesktop-map)
-  (define-key jdesktop-map "l" 'jdesktop-load)
-  (define-key jdesktop-map "c" 'jdesktop-create)
-  (define-key jdesktop-map (kbd "C-c") 'jdesktop-clear)
-  (define-key jdesktop-map "d" 'jdesktop-delete)
-  (define-key jdesktop-map "u" 'jdesktop-unload))
+  (define-key jdesktop-map "l" #'jdesktop-load)
+  (define-key jdesktop-map "c" #'jdesktop-create)
+  (define-key jdesktop-map (kbd "C-c") #'jdesktop-clear)
+  (define-key jdesktop-map "d" #'jdesktop-delete)
+  (define-key jdesktop-map "u" #'jdesktop-unload))
 
 ;; ** Inner workings
 
@@ -205,7 +207,6 @@ Returns the following frame title format:
   '%b - Emacs [DESKTOP-NAME]'"
   (list (concat "%b - Emacs [" desktop-name "]")))
 
-
 (defun jdesktop--set-frame-title ()
   "Set the frame title to show the currently active session."
   (setq frame-title-format
@@ -215,7 +216,7 @@ Returns the following frame title format:
 (defun jdesktop--reset-frame-title ()
   "Reset the frame title to Emacs' default."
   (setq frame-title-format
-	(concat multiple-frames " %b " invocation-name "@" system-name)))
+	(concat multiple-frames " %b " invocation-name "@" (system-name))))
 
 ;; * Special buffers
 
