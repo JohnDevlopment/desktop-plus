@@ -79,15 +79,26 @@
 
 ;; ** Customizable options
 
-(defvar jdesktop-base-dir "~/.emacs.d/desktops/"
-  "Base directory for desktop files.")
+(defgroup jdesktop nil
+  "Handle special buffers when saving & restoring sessions."
+  :group 'desktop
+  :link '(url-link :tag "Github Repository" "https://github.com/JohnDevlopment/desktop-plus"))
 
-(defvar jdesktop-frame-title-function 'jdesktop--frame-title
+(defcustom jdesktop-base-dir "~/.emacs.d/desktops/"
+  "Base directory for desktop files."
+  :group 'jdesktop
+  :package-version '(jdesktop . "0.1.7")
+  :type 'file)
+
+(defcustom jdesktop-frame-title-function #'jdesktop--frame-title
   "Function returning the frame title when a desktop session is loaded.
 
 This function must accept the desktop name as a string argument
 and return a frame title format suitable for setting
-`frame-title-format'")
+`frame-title-format'"
+  :group 'jdesktop
+  :package-version '(jdesktop . "0.1.7")
+  :type 'symbol)
 
 (defvar jdesktop-map nil "Keymap for jdesktop")
 
