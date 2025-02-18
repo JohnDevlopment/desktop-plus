@@ -1,11 +1,11 @@
-;;; desktop+.el --- Handle special buffers when saving & restoring sessions
+;;; jdesktop.el --- Handle special buffers when saving & restoring sessions
 
 ;; Copyright (C) 2014-2015 François Févotte
 ;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
 ;;          François Févotte (original author) <fevotte@gmail.com>
 ;; URL: https://github.com/JohnDevlopment/desktop-plus
-;; Package-Version: 0.1.5
-;; Package-Requires: ((emacs "24.4") (dash "2.11.0") (f "0.17.2"))
+;; Package-Version: 0.1.7
+;; Package-Requires: ((emacs "24.4") (dash "2.19.1") (f "20241003.1131"))
 
 ;; This file is NOT part of Emacs
 
@@ -24,14 +24,16 @@
 
 ;;; Change Log:
 
+;; Tue Feb 18 3:32 PM 2024 -- renamed package to `jdesktop'
 ;; Fri Dec 9 7:01 PM 2022 -- added `desktop+-unload'
 ;; Thu Dec 29 7:33 PM 2022 -- added `desktop+-clear'
 ;; Fri Jan 6 5:26 AM CST 2023 -- added `desktop+-delete'
 
 ;;; Commentary:
 
-;;     `desktop+' extends `desktop' by providing more features related to
-;;     sessions persistance.
+;;     `jdesktop' extends `desktop' by providing more features related to
+;;     sessions persistance.  It is based on `desktop+' but with a different
+;;     name.
 
 ;; Centralized directory storing all desktop sessions:
 ;;
@@ -39,29 +41,29 @@
 ;;     Emacs restarts, several functions are provided to manipulate sessions
 ;;     by name.
 ;;
-;;     `desktop+-create': create a new session and give it a name.
+;;     `jdesktop-create': create a new session and give it a name.
 ;;
-;;     `desktop+-load': change the current session; the new session to be loaded
+;;     `jdesktop-load': change the current session; the new session to be loaded
 ;;          is identified by its name, as given during session creation using
 ;;          `desktop-create'.
 ;;
-;;     `desktop+-unload': close the current session.
+;;     `jdesktop-unload': close the current session.
 ;;
-;;     `desktop+-clear': close the other tabs and call `desktop-clear'.
+;;     `jdesktop-clear': close the other tabs and call `desktop-clear'.
 ;;
-;;     `desktop+-delete': delete a desktop session.
+;;     `jdesktop-delete': delete a desktop session.
 ;;
 ;;     The currently active session is identified in the title bar.  You can
-;;     customize `desktop+-frame-title-function' to change the way the active
+;;     customize `jdesktop-frame-title-function' to change the way the active
 ;;     session is displayed.
 ;;
 ;;     All sessions managed this way are stored in the directory given by
-;;     `desktop+-base-dir'.
+;;     `jdesktop-base-dir'.
 
 ;; Handling of special buffers:
 ;;
 ;;     Desktop sessions by default save only buffers associated to "real" files.
-;;     Desktop+ extends this by handling also "special buffers", such as those
+;;     Jdesktop extends this by handling also "special buffers", such as those
 ;;     in `compilation-mode' or `term-mode', or indirect buffers (aka clones).
 
 ;;; Code:
@@ -75,58 +77,58 @@
 
 ;; ** Customizable options
 
-(defvar desktop+-base-dir "~/.emacs.d/desktops/"
+(defvar jdesktop-base-dir "~/.emacs.d/desktops/"
   "Base directory for desktop files.")
 
-(defvar desktop+-frame-title-function 'desktop+--frame-title
+(defvar jdesktop-frame-title-function 'jdesktop--frame-title
   "Function returning the frame title when a desktop session is loaded.
 
 This function must accept the desktop name as a string argument
 and return a frame title format suitable for setting
 `frame-title-format'")
 
-(defvar desktop+-map nil "Keymap for desktop+")
+(defvar jdesktop-map nil "Keymap for jdesktop")
 
 ;; ** Entry points
 
 ;;;###autoload
-(defun desktop+-create (name)
+(defun jdesktop-create (name)
   "Create a new session, identified by a name.
-The session is created in a subdirectory of `desktop+-base-dir'.
-It can afterwards be reloaded using `desktop+-load'.
+The session is created in a subdirectory of `jdesktop-base-dir'.
+It can afterwards be reloaded using `jdesktop-load'.
 
 As a special case, if NAME is left blank, the session is
 automatically named after the current working directory."
   (interactive "MDesktop name: ")
   (desktop-kill)
-  (setq desktop-dirname (desktop+--dirname name))
+  (setq desktop-dirname (jdesktop--dirname name))
   (make-directory desktop-dirname 'parents)
   (desktop-save desktop-dirname)
-  (desktop+--set-frame-title)
+  (jdesktop--set-frame-title)
   (desktop-save-mode 1))
 
 ;;;###autoload
-(defun desktop+-create-auto ()
+(defun jdesktop-create-auto ()
   "Create a new session, identified by the current working directory.
-The session is created in a subdirectory of `desktop+-base-dir'.
-It can afterwards be reloaded using `desktop+-load'."
+The session is created in a subdirectory of `jdesktop-base-dir'.
+It can afterwards be reloaded using `jdesktop-load'."
   (interactive)
-  (desktop+-create ""))
+  (jdesktop-create ""))
 
 ;;;###autoload
-(defun desktop+-delete (name)
+(defun jdesktop-delete (name)
   "Delete the desktop under NAME."
   (interactive
    (list
     (completing-read "Desktop name: "
 		     (remove "."
 			     (remove ".."
-				     (directory-files desktop+-base-dir))))))
-  (delete-directory (desktop+--dirname name) t))
+				     (directory-files jdesktop-base-dir))))))
+  (delete-directory (jdesktop--dirname name) t))
 
 ;;;###autoload
-(defun desktop+-load (name)
-  "Load a session previously created using `desktop+-create'.
+(defun jdesktop-load (name)
+  "Load a session previously created using `jdesktop-create'.
 NAME is the name which was given at session creation.  When
 called interactively, it is asked in the minibuffer with
 auto-completion.
@@ -138,65 +140,65 @@ automatically named after the current working directory."
     (completing-read "Desktop name: "
                      (remove "."
                              (remove ".."
-                                     (directory-files desktop+-base-dir))))))
-  (desktop-change-dir (desktop+--dirname name))
-  (desktop+--set-frame-title)
+                                     (directory-files jdesktop-base-dir))))))
+  (desktop-change-dir (jdesktop--dirname name))
+  (jdesktop--set-frame-title)
   (desktop-save-mode 1))
 
 ;;;###autoload
-(defun desktop+-unload ()
-  "Unload the a session previously created using `desktop+-create'."
+(defun jdesktop-unload ()
+  "Unload the a session previously created using `jdesktop-create'."
   (interactive)
   (desktop-kill)
   (desktop-save-mode 0)
   (if desktop-dirname
       (let ()
-	(desktop-save desktop-dirname)
+	(desktop-save desktop-dirname t)
 	(message (concat "saved " desktop-dirname ".emacs.desktop")))
     t)
   (setq desktop-dirname nil)
-  (desktop+--reset-frame-title))
+  (jdesktop--reset-frame-title))
 
 ;;;###autoload
-(defun desktop+-clear ()
+(defun jdesktop-clear ()
   "Close all the tabs and call `desktop-clear'."
   (interactive)
   (tab-close-other)
   (desktop-clear))
 
 ;;;###autoload
-(defun desktop+-load-auto ()
-  "Load a session previously created using `desktop+-create-auto'.
+(defun jdesktop-load-auto ()
+  "Load a session previously created using `jdesktop-create-auto'.
 The session is identified by the current working directory."
   (interactive)
-  (desktop+-load ""))
+  (jdesktop-load ""))
 
 ;;;###autoload
-(defun desktop+-default-bindings ()
-  "Set the default bindings for desktop+."
+(defun jdesktop-default-bindings ()
+  "Set the default bindings for jdesktop."
   (interactive)
-  (define-prefix-command 'desktop+-map)
-  (global-set-key (kbd "C-c M-d") 'desktop+-map)
-  (define-key desktop+-map "l" 'desktop+-load)
-  (define-key desktop+-map "c" 'desktop+-create)
-  (define-key desktop+-map (kbd "C-c") 'desktop+-clear)
-  (define-key desktop+-map "d" 'desktop+-delete)
-  (define-key desktop+-map "u" 'desktop+-unload))
+  (define-prefix-command 'jdesktop-map)
+  (global-set-key (kbd "C-c M-d") 'jdesktop-map)
+  (define-key jdesktop-map "l" 'jdesktop-load)
+  (define-key jdesktop-map "c" 'jdesktop-create)
+  (define-key jdesktop-map (kbd "C-c") 'jdesktop-clear)
+  (define-key jdesktop-map "d" 'jdesktop-delete)
+  (define-key jdesktop-map "u" 'jdesktop-unload))
 
 ;; ** Inner workings
 
-(defun desktop+--dirname (name)
+(defun jdesktop--dirname (name)
   "Path to the desktop identified by NAME.
 As a special case, if NAME is blank, the directory is identified
 by the current working directory.
 
-This path is located under `desktop+-base-dir'."
-  (f-join desktop+-base-dir
+This path is located under `jdesktop-base-dir'."
+  (f-join jdesktop-base-dir
           (if (string= "" name)
               (replace-regexp-in-string "/" "-" (f-canonical default-directory))
             name)))
 
-(defun desktop+--frame-title (desktop-name)
+(defun jdesktop--frame-title (desktop-name)
   "Default frame title function for sessions.
 
 Returns the following frame title format:
@@ -204,13 +206,13 @@ Returns the following frame title format:
   (list (concat "%b - Emacs [" desktop-name "]")))
 
 
-(defun desktop+--set-frame-title ()
+(defun jdesktop--set-frame-title ()
   "Set the frame title to show the currently active session."
   (setq frame-title-format
-        (funcall desktop+-frame-title-function
+        (funcall jdesktop-frame-title-function
                  (file-name-nondirectory (directory-file-name desktop-dirname)))))
 
-(defun desktop+--reset-frame-title ()
+(defun jdesktop--reset-frame-title ()
   "Reset the frame title to Emacs' default."
   (setq frame-title-format
 	(concat multiple-frames " %b " invocation-name "@" system-name)))
@@ -219,7 +221,7 @@ Returns the following frame title format:
 
 ;; ** Customizable options
 
-(defvar desktop+-special-buffer-handlers
+(defvar jdesktop-special-buffer-handlers
   '(term-mode
     compilation-mode
     org-agenda-mode
@@ -231,25 +233,25 @@ Returns the following frame title format:
 ;; ** Entry point
 
 ;;;###autoload
-(defun desktop+--advice--desktop-save (&rest args)
+(defun jdesktop--advice--desktop-save (&rest args)
   "Also save special buffers."
-  (desktop+--buffers-save))
+  (jdesktop--buffers-save))
 ;;;###autoload
-(advice-add 'desktop-save :before #'desktop+--advice--desktop-save)
+(advice-add 'desktop-save :before #'jdesktop--advice--desktop-save)
 
 ;;;###autoload
-(defun desktop+--advice--desktop-restore-frameset (&rest args)
+(defun jdesktop--advice--desktop-restore-frameset (&rest args)
   "Restore special buffers."
-  (desktop+--buffers-load))
+  (jdesktop--buffers-load))
 ;;;###autoload
-(advice-add 'desktop-restore-frameset :before #'desktop+--advice--desktop-restore-frameset)
+(advice-add 'desktop-restore-frameset :before #'jdesktop--advice--desktop-restore-frameset)
 
 ;; ** Mode-specific handlers for special buffers
 
-(defvar desktop+--special-buffer-handlers-alist nil
+(defvar jdesktop--special-buffer-handlers-alist nil
   "Alist of handlers for special buffers.")
 
-(defun desktop+-add-handler (name pred save-fn load-fn)
+(defun jdesktop-add-handler (name pred save-fn load-fn)
   "Add handlers for special buffers.
 
 NAME is a symbol identifying the handler for later activation or
@@ -271,20 +273,20 @@ allowing to restore a buffer named NAME in major mode MODE,
 from information stored in ARGS, as determined by SAVE-FN."
   (declare (indent 1))
   (push (list name pred save-fn load-fn)
-        desktop+--special-buffer-handlers-alist))
+        jdesktop--special-buffer-handlers-alist))
 
 ;; *** Terminals
 
-(defun desktop+--term-mode-hook ()
-  (setq desktop-save-buffer #'desktop+--terminal-save-buffer))
+(defun jdesktop--term-mode-hook ()
+  (setq desktop-save-buffer #'jdesktop--terminal-save-buffer))
 
-(defun desktop+--terminal-save-buffer (dirname)
+(defun jdesktop--terminal-save-buffer (dirname)
   "Return relevant parameters for saving a terminal buffer."
   (list :dir     default-directory
         :command (car (last (process-command
                              (get-buffer-process (current-buffer)))))))
 
-(defun desktop+--terminal-restore-buffer (file-name buffer-name misc)
+(defun jdesktop--terminal-restore-buffer (file-name buffer-name misc)
   "Restore a terminal buffer."
   (when (null (get-buffer buffer-name))
     (let ((default-directory (plist-get misc :dir)))
@@ -292,22 +294,22 @@ from information stored in ARGS, as determined by SAVE-FN."
         (rename-buffer buffer-name)
         (current-buffer)))))
 
-(when (memq 'term-mode desktop+-special-buffer-handlers)
-  (add-hook 'term-mode-hook 'desktop+--term-mode-hook)
+(when (memq 'term-mode jdesktop-special-buffer-handlers)
+  (add-hook 'term-mode-hook 'jdesktop--term-mode-hook)
   (add-to-list 'desktop-buffer-mode-handlers
-               '(term-mode . desktop+--terminal-restore-buffer)))
+               '(term-mode . jdesktop--terminal-restore-buffer)))
 
 ;; *** Compilation buffers
 
-(defun desktop+--compilation-mode-hook ()
-  (setq desktop-save-buffer #'desktop+--compilation-save-buffer))
+(defun jdesktop--compilation-mode-hook ()
+  (setq desktop-save-buffer #'jdesktop--compilation-save-buffer))
 
-(defun desktop+--compilation-save-buffer (dirname)
+(defun jdesktop--compilation-save-buffer (dirname)
   "Return relevant parameters for saving a compilation buffer."
   (list :command compilation-arguments
         :dir     compilation-directory))
 
-(defun desktop+--compilation-restore-buffer (file-name buffer-name misc)
+(defun jdesktop--compilation-restore-buffer (file-name buffer-name misc)
   "Restore a compilation buffer."
   (with-current-buffer (get-buffer-create buffer-name)
     (compilation-mode)
@@ -315,22 +317,22 @@ from information stored in ARGS, as determined by SAVE-FN."
     (set (make-local-variable 'compilation-directory) (plist-get misc :dir))
     (current-buffer)))
 
-(when (memq 'compilation-mode desktop+-special-buffer-handlers)
-  (add-hook 'compilation-mode-hook 'desktop+--compilation-mode-hook)
+(when (memq 'compilation-mode jdesktop-special-buffer-handlers)
+  (add-hook 'compilation-mode-hook 'jdesktop--compilation-mode-hook)
   (add-to-list 'desktop-buffer-mode-handlers
-               '(compilation-mode . desktop+--compilation-restore-buffer)))
+               '(compilation-mode . jdesktop--compilation-restore-buffer)))
 
 ;; *** Org Agenda buffers
 
-(defun desktop+--org-agenda-mode-hook ()
-  (setq desktop-save-buffer #'desktop+--org-agenda-save-buffer))
+(defun jdesktop--org-agenda-mode-hook ()
+  (setq desktop-save-buffer #'jdesktop--org-agenda-save-buffer))
 
-(defun desktop+--org-agenda-save-buffer (dirname)
+(defun jdesktop--org-agenda-save-buffer (dirname)
   "Return relevant parameters for saving an org agenda buffer."
   (list :dir  default-directory
         :type org-agenda-type))
 
-(defun desktop+--org-agenda-restore-buffer (file-name buffer-name misc)
+(defun jdesktop--org-agenda-restore-buffer (file-name buffer-name misc)
   "Restore an org agenda buffer."
   (let ((default-directory (plist-get misc :dir)))
     (save-window-excursion
@@ -344,48 +346,48 @@ from information stored in ARGS, as determined by SAVE-FN."
       (rename-buffer buffer-name)
       (current-buffer))))
 
-(when (memq 'org-agenda-mode desktop+-special-buffer-handlers)
-  (add-hook 'org-agenda-mode-hook 'desktop+--org-agenda-mode-hook)
+(when (memq 'org-agenda-mode jdesktop-special-buffer-handlers)
+  (add-hook 'org-agenda-mode-hook 'jdesktop--org-agenda-mode-hook)
   (add-to-list 'desktop-buffer-mode-handlers
-               '(org-agenda-mode . desktop+--org-agenda-restore-buffer)))
+               '(org-agenda-mode . jdesktop--org-agenda-restore-buffer)))
 
 ;; *** Clones (indirect buffers)
 
-(desktop+-add-handler 'indirect-buffer
-  #'buffer-base-buffer
+(jdesktop-add-handler 'indirect-buffer
+		      #'buffer-base-buffer
 
-  (lambda ()
-    `(:base ,(buffer-name (buffer-base-buffer))))
+		      (lambda ()
+			`(:base ,(buffer-name (buffer-base-buffer))))
 
-  (lambda (name &rest args)
-    (with-current-buffer (get-buffer (plist-get args :base))
-      (clone-indirect-buffer name nil))))
+		      (lambda (name &rest args)
+			(with-current-buffer (get-buffer (plist-get args :base))
+			  (clone-indirect-buffer name nil))))
 
 ;; *** Man-mode buffers
 
-(defun desktop+--Man-mode-hook ()
-  (setq desktop-save-buffer #'desktop+--Man-save-buffer))
+(defun jdesktop--Man-mode-hook ()
+  (setq desktop-save-buffer #'jdesktop--Man-save-buffer))
 
-(defun desktop+--Man-save-buffer (dirname)
+(defun jdesktop--Man-save-buffer (dirname)
   "Return relevant parameters for saving a `Man-mode' buffer."
   (list :arguments Man-arguments))
 
-(defun desktop+--Man-restore-buffer (file-name buffer-name misc)
+(defun jdesktop--Man-restore-buffer (file-name buffer-name misc)
   "Restore a `Man-mode' buffer."
   (with-current-buffer (man (plist-get misc :arguments))
     (rename-buffer buffer-name)))
 
-(when (memq 'Man-mode desktop+-special-buffer-handlers)
-  (add-hook 'Man-mode-hook 'desktop+--Man-mode-hook)
+(when (memq 'Man-mode jdesktop-special-buffer-handlers)
+  (add-hook 'Man-mode-hook 'jdesktop--Man-mode-hook)
   (add-to-list 'desktop-buffer-mode-handlers
-               '(Man-mode . desktop+--Man-restore-buffer)))
+               '(Man-mode . jdesktop--Man-restore-buffer)))
 
 ;; *** shell-mode
 
-(defun desktop+--shell-mode-hook ()
-  (setq desktop-save-buffer #'desktop+--shell-save-buffer))
+(defun jdesktop--shell-mode-hook ()
+  (setq desktop-save-buffer #'jdesktop--shell-save-buffer))
 
-(defun desktop+--shell-save-buffer (dirname)
+(defun jdesktop--shell-save-buffer (dirname)
   "Return relevant parameters for saving a `shell-mode' buffer.
 
 Currently, it saves and restores the current working directory.
@@ -394,68 +396,68 @@ The text in the buffer, as well as environment variables, shell
 variables and other state are lost."
   (list :dir default-directory))
 
-(defun desktop+--shell-restore-buffer (file-name buffer-name misc)
+(defun jdesktop--shell-restore-buffer (file-name buffer-name misc)
   "Restore a `shell-mode' buffer."
   (let* ((dir (plist-get misc :dir))
          (default-directory (if (file-directory-p dir) dir "/")))
     (with-current-buffer (shell)
       (rename-buffer buffer-name))))
 
-(when (memq 'shell-mode desktop+-special-buffer-handlers)
-  (add-hook 'shell-mode-hook 'desktop+--shell-mode-hook)
+(when (memq 'shell-mode jdesktop-special-buffer-handlers)
+  (add-hook 'shell-mode-hook 'jdesktop--shell-mode-hook)
   (add-to-list 'desktop-buffer-mode-handlers
-               '(shell-mode . desktop+--shell-restore-buffer)))
+               '(shell-mode . jdesktop--shell-restore-buffer)))
 
 ;; ** Inner workings
 
-(defun desktop+--buffers-file ()
+(defun jdesktop--buffers-file ()
   "Name of the file where special buffers configuration will be saved."
   (f-join desktop-dirname ".emacs-buffers"))
 
-(defun desktop+--create-buffer (key name &rest args)
+(defun jdesktop--create-buffer (key name &rest args)
   "Recreate a special buffer from saved parameters.
 
 KEY identifies the special buffer type, as registered in
-`desktop+-special-buffer-handlers'.
+`jdesktop-special-buffer-handlers'.
 
 NAME is the name of the buffer.
 
 ARGS is the relevant buffer parameters, as determined by the
 registered save handler.  These parameters will be restored by
 calling the load handler."
-  (let ((handler (assq key desktop+--special-buffer-handlers-alist)))
+  (let ((handler (assq key jdesktop--special-buffer-handlers-alist)))
     (when handler
       (apply (nth 3 handler) name args))))
 
-(defun desktop+--buffers-save ()
+(defun jdesktop--buffers-save ()
   "Persistently save special buffers.
-Information is kept in the file pointed to by `desktop+--buffers-file'."
+Information is kept in the file pointed to by `jdesktop--buffers-file'."
   (with-temp-buffer
     (mapc (lambda (b)
             (let ((data
                    (with-current-buffer b
                      (let ((handler
                             (--first
-                             (and (memq (nth 0 it) desktop+-special-buffer-handlers)
+                             (and (memq (nth 0 it) jdesktop-special-buffer-handlers)
                                   (funcall (nth 1 it)))
-                             desktop+--special-buffer-handlers-alist)))
+                             jdesktop--special-buffer-handlers-alist)))
                        (when handler
-                         (append `(desktop+--create-buffer
+                         (append `(jdesktop--create-buffer
                                    (quote ,(nth 0 handler))
                                    ,(buffer-name))
                                  (funcall (nth 2 handler))))))))
               (if data
                   (pp data (current-buffer)))))
           (buffer-list))
-    (write-region nil nil (desktop+--buffers-file) nil 'quiet)))
+    (write-region nil nil (jdesktop--buffers-file) nil 'quiet)))
 
-(defun desktop+--buffers-load ()
+(defun jdesktop--buffers-load ()
   "Load special buffers from the persistent session file.
 Information is kept in the file pointed to by
-`desktop+-desktop+--buffers-file'."
-  (when (file-exists-p (desktop+--buffers-file))
-    (load-file (desktop+--buffers-file))))
+`jdesktop-jdesktop--buffers-file'."
+  (when (file-exists-p (jdesktop--buffers-file))
+    (load-file (jdesktop--buffers-file))))
 
-(provide 'desktop+)
+(provide 'jdesktop)
 
-;;; desktop+.el ends here
+;;; jdesktop.el ends here
