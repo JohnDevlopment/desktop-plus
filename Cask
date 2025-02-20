@@ -1,6 +1,8 @@
+;; -*- mode: emacs-lisp; -*-
 (source gnu)
+(source melpa)
 
-(package-file "desktop+.el")
+(package-file "jdesktop.el")
 
 (development
  (depends-on "f")
