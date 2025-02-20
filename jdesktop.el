@@ -164,11 +164,9 @@ automatically named after the current working directory."
   (interactive)
   (desktop-kill)
   (desktop-save-mode 0)
-  (if desktop-dirname
-      (let ()
-	(desktop-save desktop-dirname t)
-	(message (concat "saved " desktop-dirname ".emacs.desktop")))
-    t)
+  (when desktop-dirname
+    (desktop-save desktop-dirname t)
+    (message (concat "saved " desktop-dirname ".emacs.desktop")))
   (setq desktop-dirname nil)
   (jdesktop--reset-frame-title))
 
@@ -202,8 +200,8 @@ The session is identified by the current working directory."
 
 (defun jdesktop--dirname (name)
   "Path to the desktop identified by NAME.
-As a special case, if NAME is blank, the directory is identified
-by the current working directory.
+As a special case, if NAME is blank, the directory is
+identified by the current working directory.
 
 This path is located under `jdesktop-base-dir'."
   (f-join jdesktop-base-dir
