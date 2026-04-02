@@ -1,4 +1,4 @@
-;;; jdesktop.el --- Handle special buffers when saving & restoring sessions
+;;; jdesktop.el --- Handle special buffers when saving & restoring sessions  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2014-2015, 2026 François Févotte
 ;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
