@@ -4,6 +4,7 @@
 ;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
 ;;          François Févotte (original author) <fevotte@gmail.com>
 ;; URL: https://github.com/JohnDevlopment/desktop-plus
+;; Keywords: desktop
 ;; Package-Version: 0.1.7
 ;; Package-Requires: ((emacs "24.4") (dash "2.19.1") (f "20241003.1131"))
 
