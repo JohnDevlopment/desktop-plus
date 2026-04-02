@@ -76,8 +76,10 @@
 (require 'desktop)
 (require 'f)
 
+
 ;; * Named sessions
 
+
 ;; ** Customizable options
 
 (defgroup jdesktop nil
@@ -104,6 +106,7 @@ and return a frame title format suitable for setting
 
 (defvar jdesktop-map nil "Keymap for jdesktop")
 
+
 ;; ** Entry points
 
 ;;;###autoload
@@ -198,6 +201,7 @@ The session is identified by the current working directory."
   (define-key jdesktop-map "d" #'jdesktop-delete)
   (define-key jdesktop-map "u" #'jdesktop-unload))
 
+
 ;; ** Inner workings
 
 (defun jdesktop--dirname (name)
@@ -229,8 +233,10 @@ Returns the following frame title format:
   (setq frame-title-format
 	(concat multiple-frames " %b " invocation-name "@" (system-name))))
 
+
 ;; * Special buffers
 
+
 ;; ** Customizable options
 
 (defvar jdesktop-special-buffer-handlers
@@ -242,6 +248,7 @@ Returns the following frame title format:
     shell-mode)
   "List of special buffers to handle.")
 
+
 ;; ** Entry point
 
 ;;;###autoload
@@ -258,6 +265,7 @@ Returns the following frame title format:
 ;;;###autoload
 (advice-add 'desktop-restore-frameset :before #'jdesktop--advice--desktop-restore-frameset)
 
+
 ;; ** Mode-specific handlers for special buffers
 
 (defvar jdesktop--special-buffer-handlers-alist nil
@@ -287,6 +295,7 @@ from information stored in ARGS, as determined by SAVE-FN."
   (push (list name pred save-fn load-fn)
         jdesktop--special-buffer-handlers-alist))
 
+
 ;; *** Terminals
 
 (defun jdesktop--term-mode-hook ()
@@ -311,6 +320,7 @@ from information stored in ARGS, as determined by SAVE-FN."
   (add-to-list 'desktop-buffer-mode-handlers
                '(term-mode . jdesktop--terminal-restore-buffer)))
 
+
 ;; *** Compilation buffers
 
 (defun jdesktop--compilation-mode-hook ()
@@ -334,6 +344,7 @@ from information stored in ARGS, as determined by SAVE-FN."
   (add-to-list 'desktop-buffer-mode-handlers
                '(compilation-mode . jdesktop--compilation-restore-buffer)))
 
+
 ;; *** Org Agenda buffers
 
 (defun jdesktop--org-agenda-mode-hook ()
@@ -363,6 +374,7 @@ from information stored in ARGS, as determined by SAVE-FN."
   (add-to-list 'desktop-buffer-mode-handlers
                '(org-agenda-mode . jdesktop--org-agenda-restore-buffer)))
 
+
 ;; *** Clones (indirect buffers)
 
 (jdesktop-add-handler 'indirect-buffer
@@ -375,6 +387,7 @@ from information stored in ARGS, as determined by SAVE-FN."
 			(with-current-buffer (get-buffer (plist-get args :base))
 			  (clone-indirect-buffer name nil))))
 
+
 ;; *** Man-mode buffers
 
 (defun jdesktop--Man-mode-hook ()
@@ -394,6 +407,7 @@ from information stored in ARGS, as determined by SAVE-FN."
   (add-to-list 'desktop-buffer-mode-handlers
                '(Man-mode . jdesktop--Man-restore-buffer)))
 
+
 ;; *** shell-mode
 
 (defun jdesktop--shell-mode-hook ()
@@ -420,6 +434,7 @@ variables and other state are lost."
   (add-to-list 'desktop-buffer-mode-handlers
                '(shell-mode . jdesktop--shell-restore-buffer)))
 
+
 ;; ** Inner workings
 
 (defun jdesktop--buffers-file ()
