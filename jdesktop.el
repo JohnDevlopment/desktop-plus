@@ -83,6 +83,7 @@
 (defgroup jdesktop nil
   "Handle special buffers when saving & restoring sessions."
   :group 'desktop
+  :prefix "jdesktop-"
   :link '(url-link :tag "Github Repository" "https://github.com/JohnDevlopment/desktop-plus"))
 
 (defcustom jdesktop-base-dir "~/.emacs.d/desktops/"
