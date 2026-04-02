@@ -1,6 +1,6 @@
 ;;; jdesktop.el --- Handle special buffers when saving & restoring sessions
 
-;; Copyright (C) 2014-2015 François Févotte
+;; Copyright (C) 2014-2015, 2026 François Févotte
 ;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
 ;;          François Févotte (original author) <fevotte@gmail.com>
 ;; URL: https://github.com/JohnDevlopment/desktop-plus
@@ -469,5 +469,4 @@ Information is kept in the file pointed to by
     (load-file (jdesktop--buffers-file))))
 
 (provide 'jdesktop)
-
 ;;; jdesktop.el ends here
