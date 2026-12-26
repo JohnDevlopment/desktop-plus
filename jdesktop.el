@@ -104,6 +104,12 @@ and return a frame title format suitable for setting
   :package-version '(jdesktop . "0.1.7")
   :type 'symbol)
 
+(defcustom jdesktop-unload-hook nil
+  "Hook run after `jdesktop-unload'."
+  :group 'jdesktop
+  :type 'hook
+  :package-version '(jdesktop . "0.1.7"))
+
 (defvar jdesktop-map nil "Keymap for jdesktop")
 
 
@@ -159,6 +165,8 @@ automatically named after the current working directory."
                      (remove "."
                              (remove ".."
                                      (directory-files jdesktop-base-dir))))))
+  (jdesktop-unload)
+  (jdesktop-clear)
   (desktop-change-dir (jdesktop--dirname name))
   (jdesktop--set-frame-title)
   (desktop-save-mode 1))
@@ -173,12 +181,15 @@ automatically named after the current working directory."
     (desktop-save desktop-dirname t)
     (message (concat "saved " desktop-dirname ".emacs.desktop")))
   (setq desktop-dirname nil)
-  (jdesktop--reset-frame-title))
+  (jdesktop--reset-frame-title)
+  (run-hooks 'jdesktop-unload-hook))
 
 ;;;###autoload
 (defun jdesktop-clear ()
   "Close all the tabs and call `desktop-clear'."
   (interactive)
+  (with-demoted-errors "Unable to unload: %S"
+    (jdesktop-unload))
   (tab-close-other)
   (desktop-clear))
 
