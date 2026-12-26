@@ -241,8 +241,9 @@ Returns the following frame title format:
 
 (defun jdesktop--reset-frame-title ()
   "Reset the frame title to Emacs' default."
+  ;; multiple-frames
   (setq frame-title-format
-	(concat multiple-frames " %b " invocation-name "@" (system-name))))
+	(concat "%b " invocation-name "@" (system-name))))
 
 
 ;; * Special buffers
