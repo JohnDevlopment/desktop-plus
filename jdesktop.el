@@ -4,9 +4,9 @@
 ;; Author:  John Russell (fork) <johndevlopment7@gmail.com>
 ;;          François Févotte (original author) <fevotte@gmail.com>
 ;; URL: https://github.com/JohnDevlopment/desktop-plus
-;; Keywords: desktop
+;; Keywords: convenience, desktop, frames, tools
 ;; Package-Version: 0.1.7
-;; Package-Requires: ((emacs "24.4") (dash "2.19.1") (f "20241003.1131"))
+;; Package-Requires: ((emacs "27.1") (dash "2.19.1") (f "20241003.1131"))
 
 ;; This file is NOT part of Emacs
 

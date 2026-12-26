@@ -1,5 +1,2 @@
-(define-package "jdesktop" "0.1.7" "Handle special buffers when saving & restoring sessions"
-  '((f "20241003.1131")
-    (dash "2.19.1")
-    (emacs "24.4")
-    (s "1.7.0")))
+;;; Generated package description from jdesktop.el  -*- no-byte-compile: t -*-
+(define-package "jdesktop" "0.1.7" "Handle special buffers when saving & restoring sessions" '((emacs "27.1") (dash "2.19.1") (f "20241003.1131")) :authors '(("John Russell" . "johndevlopment7@gmail.com") ("François Févotte" . "fevotte@gmail.com")) :maintainer '(("John Russell" . "johndevlopment7@gmail.com") ("François Févotte" . "fevotte@gmail.com")) :keywords '("convenience" "desktop" "frames" "tools") :url "https://github.com/JohnDevlopment/desktop-plus")
